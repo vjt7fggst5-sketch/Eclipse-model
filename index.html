@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Eclipse</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Eclipse"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#f3f0ea" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Inter:wght@400..800&family=Unbounded:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e4e0d9,#171513);--stage1:light-dark(#f3f0ea,#3a3631);--stage2:light-dark(#cfc9bf,#121110);--panel:light-dark(#f7f5f1,#23201d);--ink:light-dark(#1b1916,#f1ede7);--mut:light-dark(#655f56,#aca59a);--line:light-dark(#d3cdc3,#3a3530);--acc:light-dark(#c94c0a,#ff8240);--old:light-dark(#b3aca0,#6a635a);--disp:"Unbounded","Golos Text",system-ui,sans-serif;--safeb:env(safe-area-inset-bottom,0px);--safet:env(safe-area-inset-top,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px}
+h1,h2{font-family:var(--disp);font-weight:500;line-height:1.15;margin:0;text-wrap:balance}
+#app{height:100%;padding-bottom:calc(58px + var(--safeb))}
+.view{display:none;height:100%}.view.on{display:block}
+.page{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.in{max-width:680px;margin:0 auto;padding:calc(20px + var(--safet)) 16px 36px}
+nav{position:fixed;inset:auto 0 0 0;height:calc(58px + var(--safeb));padding-bottom:var(--safeb);display:grid;grid-template-columns:1fr 1.5fr 1.05fr .85fr;background:var(--panel);border-top:1px solid var(--line);z-index:5}
+nav button{font-size:13px;font-weight:500;color:var(--mut)}nav button[aria-current=true]{color:var(--acc)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app">
+
+<style>
+#v-phone{position:relative;background:radial-gradient(120% 80% at 50% 38%,var(--stage1),var(--stage2))}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.top{position:absolute;inset:calc(14px + var(--safet)) 16px auto 16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+.top h1{font-size:19px}.top p{margin:3px 0 0;font-size:14px;color:var(--mut)}.top .dim{text-align:right;font-weight:600;white-space:nowrap}
+.dock{position:absolute;inset:auto 0 0 0;padding:0 0 12px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 16px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--panel);border:1px solid var(--line);font-size:15px;font-weight:500;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#bar{margin:0 16px 8px;padding:10px 12px 12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:520px}#bar[hidden]{display:none}#bar small{display:block;font-size:13.5px;color:var(--mut);line-height:1.3}#bar p{margin:0;font-size:14.5px;line-height:1.35}
+.sp{height:4px;border-radius:2px;background:var(--line);overflow:hidden}.sp i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.sh{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;margin:4px -6px 2px}.sh b{font-size:17px;line-height:1.25}.sh button{height:48px;font-size:28px;line-height:1}.sh button:disabled{opacity:.25}#bar .sh+p{text-align:center;min-height:39px}
+.sg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px 8px;padding:0 12px}.sg::-webkit-scrollbar{display:none}.sg button{flex:none;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);font-size:14.5px}.sg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.sg button:disabled{opacity:.35}
+.rs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;min-height:56px}.rs b{font-size:17px;line-height:1.2;font-variant-numeric:tabular-nums}.rs b.l{font-size:13.5px;display:block}.rs u{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}.rs u i{display:block;height:100%;background:var(--acc);transition:width .5s}
+.sb{display:flex;gap:10px;align-items:center;margin-top:8px}.sb p{flex:1;color:var(--mut);font-size:13.5px!important}.sb button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--acc);color:light-dark(#fff,#171513);font-weight:600;font-size:15px}
+#card{margin:0 16px 8px;padding:12px 44px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;position:relative;max-width:520px}
+#card[hidden]{display:none}#card b{display:block;font-size:16px;line-height:1.3}#card p{margin:3px 0 0;font-size:14.5px;line-height:1.4}#card .s{color:var(--mut)}#card .m{margin-top:7px;padding-top:7px;border-top:1px solid var(--line)}#card a{color:var(--acc);font-weight:500;display:inline-block;padding:9px 0 3px}
+#card button{position:absolute;top:2px;right:2px;width:44px;height:44px;font-size:22px;color:var(--mut)}
+#load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--mut);font-size:15px;pointer-events:none}
+.dm{position:absolute;transform:translate(-50%,-50%);font-size:13.5px;font-weight:600;line-height:1.2;pointer-events:none;background:var(--panel);border-radius:9px;padding:2px 7px;white-space:nowrap;font-variant-numeric:tabular-nums}.dm.nm{background:none;font-size:15px}.dm[hidden]{display:none}
+.ct{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}.ct th{font-weight:500;color:var(--mut);font-size:13.5px;text-align:right;padding:0 0 4px}.ct td{padding:5px 0;border-top:1px solid var(--line);text-align:right;white-space:nowrap}.ct td:first-child{text-align:left;color:var(--mut)}.ct .a{font-weight:600}
+.dock{pointer-events:none}.dock>*{pointer-events:auto}
+@media (min-width:900px){#app{padding-bottom:0}
+nav{inset:14px auto auto 50%;transform:translateX(-50%);height:48px;padding:4px;display:flex;gap:2px;border:1px solid var(--line);border-radius:24px}nav button{font-size:15px;padding:0 20px;border-radius:20px}nav button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.top{inset:20px 28px auto 28px}.top h1{font-size:21px}.in{padding-top:92px}
+.dock{padding-bottom:22px}.chips{width:max-content;max-width:100%;margin:0 auto;padding:4px 28px}.chips button{transition:background .15s,border-color .15s}.chips button:hover,.sg button:hover{border-color:var(--mut)}
+#bar,#card{position:absolute;right:28px;bottom:92px;width:420px;margin:0}#bar .sg{flex-wrap:wrap}#bar[data-m=sz]{left:28px;right:auto;width:400px}#card{bottom:auto;top:calc(92px - 100vh);max-height:60vh;overflow:auto}}
+</style>
+<section id="v-phone" class="view on" aria-label="Модель телефона">
+  <canvas id="cv" aria-label="Телефон в 3D: крути пальцем, нажми на деталь"></canvas>
+  <div class="top"><div><h1>Eclipse O01</h1><p>Новая версия, rev.T</p></div><p class="dim">83,8 × 177 × 21,7 мм<br>46,2 Вт·ч</p></div>
+  <div id="load">Загружаю модель<br><span id="pct">0 %</span></div>
+  <div class="dock" id="dock"><div id="bar" hidden></div><div id="card" hidden aria-live="polite"></div>
+  <div class="chips" id="chips"></div></div>
+</section>
+
+<style>
+.big{font-size:27px;margin-bottom:10px}.lead{margin:0 0 20px;font-size:17px}
+.cmp{display:grid;gap:14px;margin:0 0 30px}.cmp div.r{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline}
+.cmp .k{font-size:15px;color:var(--mut)}.cmp .v{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.cmp .v s{font-weight:400;color:var(--mut);text-decoration:none;margin-right:8px}
+.cmp .b{grid-column:1/-1;height:14px;position:relative;border-radius:4px;overflow:hidden}.cmp .b i{position:absolute;inset:0 auto 0 0;border-radius:4px}.cmp .b .o{background:var(--old)}.cmp .b .n{background:var(--acc);top:7px}
+h2{font-size:18px;margin:30px 0 10px}
+.li{display:grid;gap:0;margin:0;padding:0;list-style:none}.li li{padding:11px 0;border-top:1px solid var(--line)}.li b{display:block}.li span{color:var(--mut);font-size:15px;line-height:1.4;display:block}
+</style>
+<style>
+.sp{display:grid;margin:0 0 6px}.sp div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:12px;padding:10px 0;border-top:1px solid var(--line)}.sp span{color:var(--mut);font-size:15px}.sp b{font-weight:600}
+.gm{display:grid;gap:14px;margin:0}.gm div{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:baseline}.gm b{font-weight:600}.gm em{font-style:normal;color:var(--mut);font-size:14.5px;margin-left:6px}.gm strong{font:500 20px/1.2 var(--disp);font-variant-numeric:tabular-nums}.gm i{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);margin-top:5px;position:relative;overflow:hidden}.gm i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--acc);border-radius:3px}.gm small{grid-column:1/-1;font-size:13.5px;color:var(--mut);margin-top:3px}
+</style>
+<section id="v-new" class="view page"><div class="in">
+  <h1 class="big">Что умеет телефон</h1>
+  <div class="sp" id="spec"></div>
+  <h2>Какие игры тянет</h2>
+  <p class="nt" style="margin:0 0 14px">Кадров в секунду при 1920 × 1080. Это замеры, а не мои оценки. 30 — играть можно, 60 — плавно.</p>
+  <div class="gm" id="games"></div>
+  <h2>Сколько держит заряд</h2>
+  <div class="pw" id="pw"></div>
+  <div class="hrs"><p>Сама консоль, 37,5 Вт·ч<b id="h0"></b></p><p class="now">Наш телефон, 46,2 Вт·ч<b id="h1"></b></p></div>
+  <p class="nt" id="pn"></p>
+  <h2>Сравнение с прошлой моделью</h2>
+  <p class="nt" style="margin:0 0 14px">Серое — rev.S, оранжевое — новая.</p>
+  <div class="cmp" id="cmp"></div>
+  <h2>Что поменялось</h2>
+  <ul class="li" id="chg"></ul>
+</div></section>
+
+<style>
+.tb{display:grid;gap:8px;margin:0 0 8px}.tb div{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:12px 14px;background:var(--panel);border-radius:14px;align-items:baseline}.tb b{font-size:17px;white-space:nowrap}.tb small{font-size:14px;color:var(--mut);grid-column:1/-1}.tb div.me{outline:2px solid var(--acc)}
+.pw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px}.pw button{min-height:52px;padding:6px 10px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:15px;line-height:1.25;text-align:left}.pw button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hrs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 4px}.hrs p{margin:0;font-size:14px;color:var(--mut)}.hrs b{display:block;font:500 26px/1.15 var(--disp);color:var(--ink)}.hrs .now b{color:var(--acc)}
+.nt{font-size:14px;color:var(--mut);margin:6px 0 0}
+.dt{width:100%;border-collapse:collapse;margin:4px 0 0;font-variant-numeric:tabular-nums}.dt th{font-size:13.5px;font-weight:500;color:var(--mut);text-align:left;padding:0 8px 6px 0;vertical-align:bottom}.dt td{border-top:1px solid var(--line);padding:10px 8px 10px 0;font-size:15px;line-height:1.25;vertical-align:top}.dt td:first-child{font-weight:600}
+.dt u{text-decoration:none;display:block;height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.dt u i{display:block;height:100%;background:var(--ink)}.dt u.hi i{background:var(--acc)}
+.pic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:18px 0 0}.pic figure{margin:0}.pic img{width:100%;display:block;border-radius:12px}.pic figcaption{font-size:13.5px;line-height:1.3;color:var(--mut);margin-top:6px}
+</style>
+<section id="v-calc" class="view page"><div class="in">
+  <h1 class="big">Соберётся ли и будет ли работать</h1>
+  <p class="lead">Корпус построен вокруг настоящей платы AIR 1S: я измерил её по фото с линейкой.</p>
+  <h2>Если уронить</h2>
+  <p class="nt" style="margin:0 0 12px">Расчёт удара. Сколько прочности уходит: 100 % — ломается. Пределы стекла и платы — моя оценка.</p>
+  <div class="pw" id="dp"></div>
+  <table class="dt"><thead><tr><th>Чем упал</th><th>Корпус</th><th>Стекло</th><th>Плата</th><th>Батарея</th></tr></thead><tbody id="dt"></tbody></table>
+  <p class="nt" id="dn"></p>
+  <div class="pic" id="pic"></div>
+  <p class="nt">Так выглядит угол через 3 тысячных секунды после удара с 1,2 м. Оранжевое — смятый пластик.</p>
+  <h2>Проверено на модели</h2>
+  <ul class="li" id="chk"></ul>
+  <h2>Что остаётся опасным</h2>
+  <ul class="li" id="risk"></ul>
+  <h2>Что ещё неизвестно</h2>
+  <ul class="li" id="unk"></ul>
+</div></section>
+
+<style>
+.sum{font:500 27px/1.15 var(--disp);margin:0 0 8px}
+#v-cost h2{margin-top:30px}.seg{display:flex;gap:2px;height:22px;margin:14px 0 6px}.seg i{border-radius:3px;background:var(--acc);min-width:3px}.seg i:nth-child(even){opacity:.66}.seg i.fr{background:none;border:1.5px dashed var(--mut);opacity:1}
+.cn{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-size:16px}.cn b{font-variant-numeric:tabular-nums;white-space:nowrap}#cn{width:100%;height:44px;margin:0;accent-color:var(--acc);touch-action:pan-y}.vr{margin:0;font-size:16px;line-height:1.4;padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}.vr b{font-variant-numeric:tabular-nums}.vr.no{border-color:var(--acc)}
+details{border-top:1px solid var(--line)}summary{list-style:none;display:flex;justify-content:space-between;gap:12px;min-height:50px;align-items:center;font-weight:600;cursor:pointer}summary::-webkit-details-marker{display:none}summary span{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.it{padding:8px 0 12px}.it b{font-weight:500;display:block;line-height:1.35}.it p{margin:2px 0 0;font-size:14.5px;color:var(--mut);overflow-wrap:anywhere}.it a{color:var(--acc);font-weight:500;display:inline-block;padding:6px 0}
+</style>
+<section id="v-cost" class="view page"><div class="in">
+  <p class="sum" id="sum"></p>
+  <p class="lead" id="mid"></p>
+  <div class="seg" id="seg" aria-hidden="true"></div>
+  <h2>Цена консоли решает всё</h2>
+  <label class="cn" for="cn"><span>Консоль с рук в Китае</span><b id="cy"></b></label>
+  <input id="cn" type="range" min="2000" max="5000" step="50">
+  <p class="vr" id="vr" aria-live="polite"></p>
+  <h2>Как получилось уложиться</h2>
+  <ul class="li" id="save"></ul>
+  <h2>Все детали</h2>
+  <div id="items"></div>
+</div></section>
+</main>
+<nav id="nav"><button data-v="phone">Телефон</button><button data-v="new">Характеристики</button><button data-v="calc">Проверка</button><button data-v="cost">Смета</button></nav>
+
+<script src="data.js?v=20261227100748"></script>
+<script>
+{ // ---------------------------------------------------------------- страницы с текстом
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/(\d) (?=\d{3}(?!\d))/g,'$1\u00a0').replace(/(\d) (?=(₽|мм|см|Вт|°C|Мп|мА|м\/с|ГБ|В\b|А\b|г\b|%))/g,'$1\u00a0'), rub=v=>Math.round(v).toLocaleString('ru-RU').replace(/\s/g,' ')+' ₽';
+$('cmp').innerHTML=DATA.cmp.map(([k,o,n,ov,nv])=>{const m=Math.max(ov,nv);return `<div class="r"><span class="k">${k}</span><span class="v"><s>${o}</s>${n}</span><div class="b"><i class="o" style="width:${100*ov/m}%"></i><i class="n" style="width:${100*nv/m}%"></i></div></div>`}).join('');
+const li=a=>a.map(([b,s])=>`<li><b>${esc(b)}</b>${s?`<span>${esc(s)}</span>`:''}</li>`).join('');
+$('chg').innerHTML=li(DATA.chg);$('chk').innerHTML=li(DATA.chk);$('unk').innerHTML=li(DATA.unk);$('risk').innerHTML=li(DATA.risk);$('save').innerHTML=li(DATA.save);
+{const D=DATA.drops,cell=v=>typeof v==='number'?`${v} %<u${v>=80?' class="hi"':''}><i style="width:${Math.min(100,v)}%"></i></u>`:esc(v),setD=i=>{$('dt').innerHTML=D[i][1].map(r=>`<tr>${r.map(c=>`<td>${cell(c)}</td>`).join('')}</tr>`).join('');$('dn').textContent=D[i][2];document.querySelectorAll('#dp button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))};
+$('dp').innerHTML=D.map((d,i)=>`<button data-i="${i}">${esc(d[0])}</button>`).join('');$('dp').onclick=e=>{const b=e.target.closest('button');if(b)setD(+b.dataset.i)};setD(1);
+$('pic').innerHTML=DATA.pics.map(([f,t])=>`<figure><img src="${f}" alt="${esc(t)}" loading="lazy"><figcaption>${esc(t)}</figcaption></figure>`).join('')}
+$('spec').innerHTML=DATA.spec.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
+$('games').innerHTML=DATA.games.map(([g,q,f,n])=>`<div><span><b>${esc(g)}</b><em>${esc(q)}</em></span><strong>${f}</strong><i style="--w:${Math.min(100,f/60*100)}%"></i><small>${esc(n)}</small></div>`).join('');
+const setP=i=>{const p=DATA.pow[i];$('h0').textContent=p[1];$('h1').textContent=p[2];$('pn').textContent=p[3];document.querySelectorAll('#pw button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))};
+$('pw').innerHTML=DATA.pow.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');$('pw').onclick=e=>{const b=e.target.closest('button');if(b)setP(+b.dataset.i)};setP(2);
+const Q=DATA.cost,sum=(a,k)=>a.reduce((s,r)=>s+r[k],0),plan=sum(Q,3),cap=sum(Q,4),G=[...new Set(Q.map(r=>r[6]))],MAX=120000;
+$('sum').textContent=rub(plan);$('mid').innerHTML=esc(`Столько стоит телефон по плану. До потолка в ${rub(MAX)} остаётся запас ${rub(MAX-plan)}. Без инструментов и SSD.`);
+const K=DATA.rate,cprice=y=>{const v=y*K.cny,d=Math.max(0,(v-200*K.eur)*.15);return v*1.05+900+d+.22*(v+d)};
+const setC=()=>{const y=+$('cn').value,c=cprice(y),t=c+K.rest,ok=c<=Q[0][4],no=t>MAX,r=v=>rub(Math.round(v/10)*10);$('cy').textContent='¥'+y.toLocaleString('ru-RU').replace(/\s/g,'\u00a0');
+ $('vr').className='vr'+(ok?'':' no');$('vr').innerHTML=`С налогом и доставкой: <b>${esc(r(c))}</b>. Весь телефон: <b>${esc(r(t))}</b>.<br>${ok?'Можно брать.':no?'Не берём: выше потолка.':'Не берём: на остальные детали не остаётся запаса.'}`;
+ $('seg').innerHTML=G.map((g,i)=>`<i style="flex:${i?sum(Q.filter(r=>r[6]===g),3):c} 0 0"></i>`).join('')+(t<MAX?`<i class="fr" style="flex:${MAX-t} 0 0"></i>`:'')};
+$('cn').value=3000;$('cn').oninput=setC;setC();
+$('items').innerHTML=G.map(g=>{const R=Q.filter(r=>r[6]===g);return `<details><summary>${esc(g)}<span>${esc(rub(sum(R,3)))}</span></summary>${R.map(r=>`<div class="it"><b>${esc(r[0])}</b><p>${esc(rub(r[3]))}, не дороже ${esc(rub(r[4]))} · ${esc(r[5])}</p><p>${esc(r[1])}</p>${r[2]?`<a href="${esc(r[2])}" target="_blank" rel="noopener">Открыть страницу</a>`:''}</div>`).join('')}</details>`}).join('');
+const show=()=>{let v=location.hash.slice(1);if(!['phone','new','calc','cost'].includes(v))v='phone';document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));window.dispatchEvent(new Event('resize'))};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.v;show()}};addEventListener('hashchange',show);show();
+}
+</script>
+<script src="screens.js?v=20261227100748"></script>
+<script type="module" src="view.js?v=20261227100748"></script>
+<script>
+(()=>{const V='20261227100748';let t=0;async function look(){if(document.hidden||Date.now()-t<2e4)return;t=Date.now();try{const v=(await(await fetch('version.txt?'+t,{cache:'no-store'})).text()).trim();if(/^\d+$/.test(v)&&v>V){let k='';try{k=sessionStorage.getItem('v')}catch(e){}if(k!==v){try{sessionStorage.setItem('v',v)}catch(e){}location.replace(location.pathname+'?'+v)}}}catch(e){}}
+look();addEventListener('visibilitychange',look);addEventListener('pageshow',look);setInterval(look,3e5)})()
+</script>
+</body>
+</html>
