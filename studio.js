@@ -57,7 +57,7 @@ vec3 H(vec2 u){
  if(uK==1){vec2 w=wo(u*96.,96.),w2=wo(u*61.+3.,61.);float g=(1.-smoothstep(0.,.8,w.x))*.017+(1.-smoothstep(0.,.85,w2.x))*.011+fb(u,46.)*.012;float ly=.002*sin(u.y*6.2832*62.+4.*vn1(u,9.,0.));
    return vec3(g+ly,.44+.14*vn1(u,96.,3.),.88+.2*vn1(u,118.,9.)*(.6+.4*vn1(u,14.,2.)));}
  if(uK==2){float g=.008*vn1(u,84.,1.)+.004*vn1(u,47.,5.);return vec3(g,.45+.1*vn1(u,40.,2.),.95+.08*vn1(u,60.,4.));}
- if(uK==3){float g=.010*vn(vec2(u.x*5.,u.y*230.),vec2(5.,230.))+.006*vn(vec2(u.x*14.+3.,u.y*420.),vec2(14.,420.));return vec3(g,.42+.16*vn(vec2(u.x*3.,u.y*90.),vec2(3.,90.)),.94+.1*vn(vec2(u.x*4.,u.y*160.),vec2(4.,160.)));}
+ if(uK==3){float a=vn(vec2(u.x*4.,u.y*230.),vec2(4.,230.)),b=vn(vec2(u.x*7.+.37,u.y*331.),vec2(7.,331.)),c=vn(vec2(u.x*11.+.71,u.y*467.),vec2(11.,467.)),e=vn(vec2(u.x*2.,u.y*149.),vec2(2.,149.));float g=.006*a+.005*b+.004*c;return vec3(g,.47+.035*a+.03*b+.03*c,.97+.022*a+.022*b+.02*c+.02*e);}
  if(uK==4){float g=.016*vn1(u,44.,1.)+.010*vn1(u,88.,6.);return vec3(g,.46+.09*vn1(u,30.,2.),.95+.08*vn1(u,36.,4.));}
  if(uK==5){vec2 a=wo(u*26.,26.),b=wo(u*49.+5.,49.);float e=smoothstep(.02,.34,a.y-a.x),f=smoothstep(.02,.3,b.y-b.x);return vec3(-.16*e-.05*f,.5,1.15-.8*e*(.6+.4*f));}
  if(uK==6){vec2 q=u*16.;vec2 c=floor(q),f=fract(q)-.5;float s=mod(c.x+c.y,2.)*2.-1.;float wx=.30,ax=abs(f.y),ay=abs(f.x);
@@ -98,7 +98,8 @@ vec3 srgb(vec3 c){return mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.
 `;
 const FS = `${COMMON}
 in vec3 vP,vW,vN;in vec2 vUv,vAo;flat in vec4 m0,m1,m2;flat in vec3 vZ;out vec4 o;
-uniform sampler2D uAt,uAh;
+uniform sampler2D uAt,uAh,uBk;uniform vec3 uBs;uniform float uLs,uCs;
+float outline(vec2 p){vec2 q=abs(p-vec2(0.,.7))-vec2(31.9,78.5);return length(max(q,0.))+min(max(q.x,q.y),0.)-10.;}
 #ifdef PANEL
 uniform sampler2D uS0,uS1;uniform float uSX,uOn,uGap;uniform vec4 uAct;
 vec3 emit(vec3 e){const float a=.62,d=.38;float m=max(e.r,max(e.g,e.b)),n=min(m,1.)*.955;float k=n>a?d*d/(1.-n)-d+a:n;return e*(k*max(m,1.)/max(m,1e-4));}
@@ -117,7 +118,7 @@ void main(){
  bool at=m2.y>1.5&&m2.y<2.5;vec2 u=vUv*m1.z*(at?.64:1.);vec4 d=texture(uDet,vec3(u,m1.y));
 float fz=1.;
 #ifdef CUT
- float far=smoothstep(.15,.4,max(fwidth(u.x),fwidth(u.y))*16.),cov=mix(clamp((d.a-.5)/max(fwidth(d.a),.02)+.5,0.,1.),.62,far);fz=1.-far;d.a=1.; // сетка: вблизи проволока, издалека ровная полупрозрачная ткань
+ float far=smoothstep(.09,.24,max(fwidth(u.x),fwidth(u.y))*16.),cov=mix(clamp((d.a-.5)/max(fwidth(d.a),.02)+.5,0.,1.),.62,far);fz=1.-far;d.a=1.; // сетка: вблизи проволока, издалека ровная полупрозрачная ткань
 #endif
  vec2 g=(d.xy*2.-1.)*2.*m1.w*fz;vec3 bump=vec3(0.);
  if(at){vec2 q=vUv*(16./4096.);vec3 rl=texture(uAh,q).rgb;base=texture(uAt,q).rgb;rough=rl.g;metal=smoothstep(.35,.65,rl.b);g*=.7*(1.-metal);float hx=texture(uAh,q+dFdx(q)).r-rl.r,hy=texture(uAh,q+dFdy(q)).r-rl.r;bump=vec3(hx,hy,1.)*.16;}
@@ -132,7 +133,14 @@ base*=d.a;
  vec3 nx=dFdx(Ng),ny=dFdy(Ng);float ka=min(.18,.25*(dot(nx,nx)+dot(ny,ny)));
  float al=sqrt(min(1.,pow(rough,4.)+ka));rough=sqrt(al);
  float nv=clamp(dot(N,V),.02,1.);if(dot(N,V)<.02)N=normalize(N+V*(.02-dot(N,V)));
- float ao=clamp(mix(vAo.x,vAo.y,uSolo),0.,1.);
+ // мягкая тень спинки: измерена по точкам, отдельно для закрытого телефона и для вынутых деталей
+ vec2 bq=vec2((vP.x+43.)/344.,(91.-vP.y)/180.);float tt=mix(texture(uBk,bq).r,texture(uBk,bq+vec2(.75,0.)).r,uCs),to=texture(uBk,bq+vec2(.25,0.)).r,tc=texture(uBk,bq+vec2(.5,0.)).r,a0=vAo.x;
+ if(vP.z<4.6&&uLs>-.5){float nb=-dot(Ng,vZ);
+  float s=uLs>.5?0.:max(uBs.x*(1.-smoothstep(19.,23.,length(vec2(vP.x+20.2,abs(vP.y)-65.4)))),max(uBs.y*step(1.6,vP.x)*step(vP.y,60.8),uBs.z*step(vP.x,1.6)*step(abs(vP.y),38.4)));
+  float dz=clamp(vP.z/2.9,0.,1.),wl=vP.z<0.?mix(.5,1.,smoothstep(0.,-1.6,vP.z)):mix(mix(.55,.22,dz),mix(.95,.5,dz),s);
+  wl=mix(wl,vAo.x,smoothstep(-2.4,-1.,outline(vP.xy)));
+  if(nb>-.3)a0=mix(wl,mix(tt,mix(tc,to,s),step(.45,vP.z)),smoothstep(.3,.75,nb));}
+ float ao=clamp(mix(a0,vAo.y,uSolo),0.,1.);
  vec3 F0=mix(vec3(.04),base,metal),dif=base*(1.-metal);
  vec3 E=irr(N)*ao;float kk=mix(.25,1.,smoothstep(.0,.6,ao));
  {float a=dot(N,uKD[0]);if(a>0.&&dot(Ng,uKD[0])>-.02)E+=uKC[0]*a*kk*shade(uSh0,uSM0,vW,Ng);}
@@ -213,7 +221,7 @@ export class Studio {
     const e3 = f => BOXES.map(f);
     this.U = {
       uBC: { value: e3(b => b.C) }, uBU: { value: e3(b => b.U) }, uBV: { value: e3(b => b.V) }, uBL: { value: e3(b => new V3(...b.col).multiplyScalar(b.k)) }, uBH: { value: e3(b => new THREE.Vector2(b.hu, b.hv)) }, uRoom: { value: 1 },
-      uDet: { value: null }, uAt: { value: null }, uAh: { value: null }, uPal: { value: null }, uSh0: { value: this.sm[0].depthTexture }, uSh1: { value: this.sm[1].depthTexture }, uSM0: { value: new THREE.Matrix4() }, uSM1: { value: new THREE.Matrix4() }, uKD: { value: [new V3(), new V3()] }, uKC: { value: [new V3(), new V3()] },
+      uDet: { value: null }, uAt: { value: null }, uAh: { value: null }, uBk: { value: null }, uBs: { value: new V3() }, uLs: { value: 0 }, uCs: { value: 0 }, uPal: { value: null }, uSh0: { value: this.sm[0].depthTexture }, uSh1: { value: this.sm[1].depthTexture }, uSM0: { value: new THREE.Matrix4() }, uSM1: { value: new THREE.Matrix4() }, uKD: { value: [new V3(), new V3()] }, uKC: { value: [new V3(), new V3()] },
       uSH: { value: [...Array(9)].map(() => new V3()) }, uSR: { value: new THREE.Vector2(SZ, .3) }, uExp: { value: 1.12 }, uSolo: { value: 0 }, uHiC: { value: new V3(1.0, .34, .05) }
     };
     this.lights(); this.tiles(); this.post(); this.floorInit();
@@ -250,7 +258,7 @@ export class Studio {
     this.copy = this.mk('precision highp float;uniform sampler2D a;in vec2 u;out vec4 o;void main(){o=texture(a,u);}', { a: { value: null } });
   }
   palette(p) { const n = p.length, a = new Float32Array(4 * 4 * 256), c = new THREE.Color(); p.forEach(([k, hex, metal, rough, layer, mm, ns, cc, fl], i) => { c.set(hex); a.set([c.r, c.g, c.b, metal, rough, layer, 1 / mm, ns, cc, fl, 0, 0, 0, 0, 0, 0], i * 16); }); const t = new THREE.DataTexture(a, 4, 256, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; this.U.uPal.value = t; }
-  atlas(c, m) { const t = (i, s) => { const x = new THREE.Texture(i); x.flipY = false; x.colorSpace = s ? THREE.SRGBColorSpace : THREE.NoColorSpace; x.generateMipmaps = true; x.minFilter = THREE.LinearMipmapLinearFilter; x.anisotropy = Math.min(8, this.R.capabilities.getMaxAnisotropy()); x.needsUpdate = true; return x; }; this.U.uAt.value = t(c, 1); this.U.uAh.value = t(m, 0); }
+  atlas(c, m, k) { const t = (i, s) => { const x = new THREE.Texture(i); x.flipY = false; x.colorSpace = s ? THREE.SRGBColorSpace : THREE.NoColorSpace; x.generateMipmaps = true; x.minFilter = THREE.LinearMipmapLinearFilter; x.anisotropy = Math.min(8, this.R.capabilities.getMaxAnisotropy()); x.needsUpdate = true; return x; }; this.U.uAt.value = t(c, 1); this.U.uAh.value = t(m, 0); this.U.uBk.value = t(k, 0); }
   mat(kind, extra = {}, def = {}) {
     const g = kind === 'glass', m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: g ? FG : FS, defines: def, uniforms: { ...this.U, uHi: { value: 0 }, ...extra }, transparent: g, depthWrite: !g, side: g ? THREE.DoubleSide : THREE.FrontSide });
     if (g) { m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.OneFactor; m.blendDstAlpha = THREE.OneMinusSrcAlphaFactor; } return m;
