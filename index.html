@@ -79,14 +79,17 @@ h2{font-size:18px;margin:30px 0 10px}
 </style>
 <style>
 .sp{display:grid;margin:0 0 6px}.sp div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:12px;padding:10px 0;border-top:1px solid var(--line)}.sp span{color:var(--mut);font-size:15px}.sp b{font-weight:600}
-.gm{display:grid;gap:14px;margin:0}.gm div{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:baseline}.gm b{font-weight:600}.gm em{font-style:normal;color:var(--mut);font-size:14.5px;margin-left:6px}.gm strong{font:500 20px/1.2 var(--disp);font-variant-numeric:tabular-nums}.gm i{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);margin-top:5px;position:relative;overflow:hidden}.gm i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--acc);border-radius:3px}.gm small{grid-column:1/-1;font-size:13.5px;color:var(--mut);margin-top:3px}
+.gm{border-bottom:1px solid var(--line)}.gm summary{min-height:54px}.gm summary span{display:flex;align-items:center;gap:12px;font:500 18px/1 var(--disp)}.gm summary span::after{content:"";width:8px;height:8px;margin-right:4px;border:solid var(--mut);border-width:2px 2px 0 0;transform:rotate(45deg);transition:transform .2s}.gm details[open] summary span::after{transform:rotate(135deg)}
+.gl{display:grid;gap:12px;padding:2px 0 18px}.gl div{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:baseline}.gl em{font-style:normal;font-size:13.5px;color:var(--mut);margin-left:8px}.gl strong{font:500 18px/1.2 var(--disp);font-variant-numeric:tabular-nums}.gl i{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);margin-top:4px;position:relative;overflow:hidden}.gl i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--mut);border-radius:3px}.gl .id b{font-weight:600}.gl .id i::after{background:var(--acc)}.gl div small{grid-column:1/-1;font-size:14.5px;line-height:1.4;margin-top:5px}.gl p{margin:0;font-size:14px;line-height:1.45;color:var(--mut)}
 </style>
 <section id="v-new" class="view page"><div class="in">
   <h1 class="big">Что умеет телефон</h1>
   <div class="sp" id="spec"></div>
-  <h2>Какие игры тянет</h2>
-  <p class="nt" style="margin:0 0 14px">Кадров в секунду при 1920 × 1080. Это замеры, а не мои оценки. 30 — играть можно, 60 — плавно.</p>
+  <h2>Сколько FPS в играх</h2>
+  <p class="nt" style="margin:0 0 14px">Нажми на игру. Справа от названия — FPS на идеальных настройках: лучшая картинка, при которой игра идёт ровно. 30 — играть можно, 60 — плавно.</p>
   <div class="gm" id="games"></div>
+  <p class="nt" style="margin:12px 0 0"><b>Замер</b> — намерили на такой же консоли. <b>Расчёт</b> — взял замеры этого же чипа и пересчитал на наши 20 Вт и на эти настройки. <b>Оценка</b> — точных замеров нет, ошибка может быть четверть в любую сторону.</p>
+  <p class="nt" style="margin:8px 0 0">Всё для картинки 1920 × 1080, если рядом не написано другое. По бокам нашего экрана будут чёрные полосы. На весь экран, 2400 × 1080, FPS примерно на 13 % меньше.</p>
   <h2>Сколько держит заряд</h2>
   <div class="pw" id="pw"></div>
   <div class="hrs"><p>Сама консоль, 37,5 Вт·ч<b id="h0"></b></p><p class="now">Наш телефон, 46,2 Вт·ч<b id="h1"></b></p></div>
@@ -148,7 +151,7 @@ details{border-top:1px solid var(--line)}summary{list-style:none;display:flex;ju
 </main>
 <nav id="nav"><button data-v="phone">Телефон</button><button data-v="new">Характеристики</button><button data-v="calc">Проверка</button><button data-v="cost">Смета</button></nav>
 
-<script src="data.js?v=20261229094607"></script>
+<script src="data.js?v=20261229111302"></script>
 <script>
 { // ---------------------------------------------------------------- страницы с текстом
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/(\d) (?=\d{3}(?!\d))/g,'$1\u00a0').replace(/(\d) (?=(₽|мм|см|Вт|°C|Мп|мА|м\/с|ГБ|В\b|А\b|г\b|%))/g,'$1\u00a0'), rub=v=>Math.round(v).toLocaleString('ru-RU').replace(/\s/g,' ')+' ₽';
@@ -159,7 +162,8 @@ $('chg').innerHTML=li(DATA.chg);$('chk').innerHTML=li(DATA.chk);$('unk').innerHT
 $('dp').innerHTML=D.map((d,i)=>`<button data-i="${i}">${esc(d[0])}</button>`).join('');$('dp').onclick=e=>{const b=e.target.closest('button');if(b)setD(+b.dataset.i)};setD(1);
 $('pic').innerHTML=DATA.pics.map(([f,t])=>`<figure><img src="${f}" alt="${esc(t)}" loading="lazy"><figcaption>${esc(t)}</figcaption></figure>`).join('')}
 $('spec').innerHTML=DATA.spec.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
-$('games').innerHTML=DATA.games.map(([g,q,f,n])=>`<div><span><b>${esc(g)}</b><em>${esc(q)}</em></span><strong>${f}</strong><i style="--w:${Math.min(100,f/60*100)}%"></i><small>${esc(n)}</small></div>`).join('');
+{const row=(n,f,k,c,t,x='')=>`<div${c}><span>${c?`<b>${n}</b>`:n}<em>${k}</em></span><strong>${f}${x}</strong><i style="--w:${Math.min(100,f/60*100)}%"></i>${t?`<small>${esc(t)}</small>`:''}</div>`,L=['Низкие','Средние','Высокие','Максимальные','Идеальные'];
+$('games').innerHTML=DATA.games.map(([g,v,a,b,t])=>{const x=!v&&a>60?'+':'';return `<details><summary>${esc(g)}<span>${v?v[4][0]:a+x}</span></summary><div class="gl">${v?v.map(([f,k],i)=>row(L[i],f,k,i===4?' class="id"':'',i===4?a:'')).join(''):row('Любые',a,b,' class="id"','',x)}<p>${esc(v?b:t)}</p></div></details>`}).join('')}
 const setP=i=>{const p=DATA.pow[i];$('h0').textContent=p[1];$('h1').textContent=p[2];$('pn').textContent=p[3];document.querySelectorAll('#pw button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))};
 $('pw').innerHTML=DATA.pow.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');$('pw').onclick=e=>{const b=e.target.closest('button');if(b)setP(+b.dataset.i)};setP(2);
 const Q=DATA.cost,sum=(a,k)=>a.reduce((s,r)=>s+r[k],0),plan=sum(Q,3),cap=sum(Q,4),G=[...new Set(Q.map(r=>r[6]))],MAX=120000;
@@ -174,10 +178,10 @@ const show=()=>{let v=location.hash.slice(1);if(!['phone','new','calc','cost'].i
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.v;show()}};addEventListener('hashchange',show);show();
 }
 </script>
-<script src="screens.js?v=20261229094607"></script>
-<script type="module" src="view.js?v=20261229094607"></script>
+<script src="screens.js?v=20261229111302"></script>
+<script type="module" src="view.js?v=20261229111302"></script>
 <script>
-(()=>{const V='20261229094607';let t=0;async function look(){if(document.hidden||Date.now()-t<2e4)return;t=Date.now();try{const v=(await(await fetch('version.txt?'+t,{cache:'no-store'})).text()).trim();if(/^\d+$/.test(v)&&v>V){let k='';try{k=sessionStorage.getItem('v')}catch(e){}if(k!==v){try{sessionStorage.setItem('v',v)}catch(e){}location.replace(location.pathname+'?'+v)}}}catch(e){}}
+(()=>{const V='20261229111302';let t=0;async function look(){if(document.hidden||Date.now()-t<2e4)return;t=Date.now();try{const v=(await(await fetch('version.txt?'+t,{cache:'no-store'})).text()).trim();if(/^\d+$/.test(v)&&v>V){let k='';try{k=sessionStorage.getItem('v')}catch(e){}if(k!==v){try{sessionStorage.setItem('v',v)}catch(e){}location.replace(location.pathname+'?'+v)}}}catch(e){}}
 look();addEventListener('visibilitychange',look);addEventListener('pageshow',look);setInterval(look,3e5)})()
 </script>
 </body>
