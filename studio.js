@@ -161,7 +161,7 @@ base*=d.a;
   I+=studio(vW,reflect(-V,normalize(A-q*.55)),.012)*(rear?vec3(.0035,.0125,.0100):vec3(.004,.011,.0085));
   I+=studio(vW,reflect(-V,normalize(A+q*2.3)),.010)*(rear?vec3(.0125,.0055,.0190):vec3(.007,.009,.017));
   I+=studio(vW,reflect(-V,normalize(A-q*1.5)),.02)*vec3(.0060,.0045,.0022)*step(rr,.42);
-  vec2 cp=vP.xy-(rear?vec2(26.,71.):vec2(-24.8,82.2));float R0=rear?2.2:1.45,pr=length(cp+dot(V-A*dot(V,A),vec3(1,0,0))*0.)/R0;
+  vec2 cp=vP.xy-(rear?vec2(28.2,71.):vec2(-24.8,82.2));float R0=rear?2.2:1.45,pr=length(cp+dot(V-A*dot(V,A),vec3(1,0,0))*0.)/R0;
   float ir=smoothstep(.40,.46,pr)*(1.-smoothstep(.86,.98,pr));
   c=I*ao+vec3(.0016,.0014,.0024)+vec3(.0040,.0042,.0050)*ir*E;}
  c+=uHiC*uHi*(.35+.65*pow(1.-nv,2.));
@@ -191,9 +191,16 @@ void main(){vec3 V=normalize(cameraPosition-vW),N=normalize(vN);if(!gl_FrontFaci
   if(top)c=room(reflect(-V,N),.2)*(.004+.10*pow(1.-nv,4.))*(1.-uCs*(1.-smoothstep(-w,w,rr(p-vec2(0.,.7),vec2(40.2,86.8),8.3))));else c=studio(vW,reflect(-V,N),.05)*f*.45;vec3 pr=mix(vec3(.0035),vec3(.012,.004,.006),ir);a=mix(.0,1.,m);if(!top){a=max(a,.55*m+.25);}
   c+=pr*m*irr(N)*.3183;c*=mix(vec3(1.),vec3(.96,1.,1.03),.5);
  }else if(uG==1){ // стекло камеры: просветление даёт цвет
-  float g=pow(1.-nv,1.5);vec3 t=mix(vec3(.62,.66,1.15),vec3(.45,1.05,.8),g);c=L*(.010*t+.96*pow(1.-nv,5.));vec2 z=vP.xy-vec2(26.,71.);float w=max(fwidth(z.x)+fwidth(z.y),.004)*.5,k=smoothstep(-w,w,length(z)-3.98);a=mix(.05,1.,k);c+=vec3(.0025)*k*irr(N)*.3183;
+  float g=pow(1.-nv,1.5);vec3 t=mix(vec3(.62,.66,1.15),vec3(.45,1.05,.8),g);c=L*(.010*t+.96*pow(1.-nv,5.));vec2 z=vP.xy-vec2(28.2,71.);float w=max(fwidth(z.x)+fwidth(z.y),.004)*.5,k=vP.x<20.?1.:smoothstep(-w,w,length(z)-3.98);a=mix(.05,1.,k);c+=vec3(.0025)*k*irr(N)*.3183;
  }else if(uG==2){ // линза вспышки
-  c=studio(vW,reflect(-V,N),.02)*f*.5+vec3(.95,.86,.55)*irr(N)*.05;a=.22;
+  // матовая линза с кольцами Френеля, под ней два светодиода на белом
+  bool top=abs(dot(N,vZ))>.8;vec2 z=vP.xy-vec2(19.4,71.);float r=length(z);
+  if(!top){c=vec3(.5,.49,.45)*irr(N)*.3183*.35;a=1.;}else{
+   vec3 zz=normalize(vZ),xx=normalize(vX),yy=cross(zz,xx);float k=r/.19,w=fwidth(k),t=fract(k)-.5,s=1.-smoothstep(.35,.9,w);vec2 d=z/max(r,1e-3);
+   vec3 n=normalize(N+(xx*d.x+yy*d.y)*t*.9*s*step(.25,r));
+   vec2 q=z;q.x=abs(q.x)-.72;float g=max(abs(q.x)-.42,abs(q.y)-.42),y=1.-smoothstep(-.12,.42,g);
+   vec3 b=mix(vec3(.70,.69,.65),vec3(.86,.66,.20),y*.85);b*=mix(1.,.72,smoothstep(1.55,2.05,r))*(1.-.16*smoothstep(.12,.5,abs(t))*s);
+   c=b*irr(n)*.3183*.62+studio(vW,reflect(-V,n),.10)*(.03+.5*pow(1.-nv,5.))+studio(vW,reflect(-V,N),.02)*f*.35;a=1.;}
  }else{float e=1.-smoothstep(.8,.995,abs(dot(N,vZ)));c=mix(room(reflect(-V,N),.2)*(.004+.10*pow(1.-nv,4.)),studio(vW,reflect(-V,N),.12)*f*.2,e)*uFade;a=(.01+.10*e)*uFade;}
  c+=uHiC*uHi*.5;a=max(a,uHi*.25);
  o=vec4(srgb(tone(c)),a);}`;
