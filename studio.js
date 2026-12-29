@@ -188,7 +188,7 @@ void main(){vec3 V=normalize(cameraPosition-vW),N=normalize(vN);if(!gl_FrontFaci
   if(top&&vP.z<20.9)discard;
   // экран не бликует: стекло с просветлением, свет ламп видно только на кромке
   // под защитным стеклом лицевое второй раз не отражает: между ними клей
-  if(top)c=room(reflect(-V,N),.2)*(.004+.10*pow(1.-nv,4.))*(1.-uCs*(1.-smoothstep(-w,w,rr(p-vec2(0.,1.),vec2(35.6,78.9),4.))));else c=studio(vW,reflect(-V,N),.05)*f*.45;vec3 pr=mix(vec3(.0035),vec3(.012,.004,.006),ir);a=mix(.0,1.,m);if(!top){a=max(a,.55*m+.25);}
+  if(top)c=room(reflect(-V,N),.2)*(.004+.10*pow(1.-nv,4.))*(1.-uCs*(1.-smoothstep(-w,w,rr(p-vec2(0.,.7),vec2(40.2,86.8),8.3))));else c=studio(vW,reflect(-V,N),.05)*f*.45;vec3 pr=mix(vec3(.0035),vec3(.012,.004,.006),ir);a=mix(.0,1.,m);if(!top){a=max(a,.55*m+.25);}
   c+=pr*m*irr(N)*.3183;c*=mix(vec3(1.),vec3(.96,1.,1.03),.5);
  }else if(uG==1){ // стекло камеры: просветление даёт цвет
   float g=pow(1.-nv,1.5);vec3 t=mix(vec3(.62,.66,1.15),vec3(.45,1.05,.8),g);c=L*(.010*t+.96*pow(1.-nv,5.));vec2 z=vP.xy-vec2(26.,71.);float w=max(fwidth(z.x)+fwidth(z.y),.004)*.5,k=smoothstep(-w,w,length(z)-3.98);a=mix(.05,1.,k);c+=vec3(.0025)*k*irr(N)*.3183;
