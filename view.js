@@ -1,6 +1,6 @@
 /* Eclipse O01 rev.T: 3D-модель. Оси чертежа: X вправо (вид с экрана), Y к верхнему торцу, Z от спинки к экрану, мм. */
 import * as THREE from 'three';
-import { Studio } from './studio.js?v=20261229080646';
+import { Studio } from './studio.js?v=20261229090622';
 const $=i=>document.getElementById(i), V3=THREE.Vector3, Q4=THREE.Quaternion, M4=THREE.Matrix4;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cv=$('cv'), ST=new Studio(cv), {scene,cam}=ST;
@@ -256,9 +256,9 @@ function unpack(J,raw){let o=0;const i16=(n,k,st)=>{const a=new Int16Array(n*st)
  for(const b of J.parts){const n=b.v,q=i16(n,3,3),p=new Float32Array(n*3);for(let i=0;i<p.length;i++)p[i]=q[i]*.004;b.p=p;b.n=i8(n,3,Int8Array,4);const u=i16(n,2,2),f=new Float32Array(n*2);for(let i=0;i<f.length;i++)f[i]=u[i]/128;b.uv=f;b.ao=i8(n,3,Uint8Array,4);
   const m=b.t*3,ix=n>65535?new Uint32Array(m):new Uint16Array(m);let v=0;for(let i=0;i<m;i++){const z=raw[o+i]|raw[o+m+i]<<8|raw[o+2*m+i]<<16;v+=z>>>1^-(z&1);ix[i]=v}o+=3*m;b.ix=ix}}
 const paint=()=>new Promise(r=>setTimeout(r,0));
-(async()=>{try{const J=await(await fetch('model.json?v=20261229080646')).json();let n=0;const all=J.size+J.pics;const on=k=>{n+=k;$('pct').textContent=Math.min(99,Math.round(100*n/all))+' %'};
+(async()=>{try{const J=await(await fetch('model.json?v=20261229090622')).json();let n=0;const all=J.size+J.pics;const on=k=>{n+=k;$('pct').textContent=Math.min(99,Math.round(100*n/all))+' %'};
  const pic=async u=>{const b=new Blob([await get(u,on)],{type:'image/webp'}),lim=ST.R.capabilities.maxTextureSize<4096||(navigator.deviceMemory||8)<4;const o={premultiplyAlpha:'none',colorSpaceConversion:'none'};if(lim&&/atlas/.test(u))Object.assign(o,{resizeWidth:2048,resizeHeight:2048,resizeQuality:'high'});return createImageBitmap(b,o)};
- const [z,i1,i2,i3,w1,w2,w3]=await Promise.all([get('mesh.json?v=20261229080646',on),pic('atlas.webp?v=20261229080646'),pic('relief.webp?v=20261229080646'),pic('back.webp?v=20261229080646'),pic('wall.webp?v=20261229080646'),pic('hero.webp?v=20261229080646'),pic('covers.webp?v=20261229080646'),Promise.race([fonts,new Promise(r=>setTimeout(r,3000))])]);Object.assign(Screens.img,{wall:w1,hero:w2,covers:w3});for(const k in scr)scr[k].dispose(),delete scr[k];screens();fonts.then(screens);ST.atlas(i1,i2,i3);const raw=await inflate(b64(z));unpack(J,raw);PALN=J.pal.map(p=>p[0]);ST.palette(J.pal);for(const k in J.hid)hid[k]=new Set(J.hid[k]);
+ const [z,i1,i2,i3,w1,w2,w3]=await Promise.all([get('mesh.json?v=20261229090622',on),pic('atlas.webp?v=20261229090622'),pic('relief.webp?v=20261229090622'),pic('back.webp?v=20261229090622'),pic('wall.webp?v=20261229090622'),pic('hero.webp?v=20261229090622'),pic('covers.webp?v=20261229090622'),Promise.race([fonts,new Promise(r=>setTimeout(r,3000))])]);Object.assign(Screens.img,{wall:w1,hero:w2,covers:w3});for(const k in scr)scr[k].dispose(),delete scr[k];screens();fonts.then(screens);ST.atlas(i1,i2,i3);const raw=await inflate(b64(z));unpack(J,raw);PALN=J.pal.map(p=>p[0]);ST.palette(J.pal);for(const k in J.hid)hid[k]=new Set(J.hid[k]);
  ground=mkGround();build(J.parts);slab();rulers();
  await paint();size();pose();scene.updateMatrixWorld(true);span();if(ST.R.compileAsync)await ST.R.compileAsync(scene,cam);
  $('load').hidden=true;$('load').style.display='none';if(!calm){Object.assign(v,{yaw:2.4,pit:.1,d:900*fit()})}HOME();Object.assign(v,w);aim();ST.bench();if(!calm)Object.assign(v,{yaw:2.4,pit:.1,d:900*fit()});sync();requestAnimationFrame(tick);window.O01={tags,A,D,AN,ST,snap,THREE,bar,drop,go,pose,step,phone,stand,WAY,ARC,seg,choose,S,T,v,w,view,P,face:f=>{face=f;dirty=true}}}

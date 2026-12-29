@@ -148,7 +148,7 @@ details{border-top:1px solid var(--line)}summary{list-style:none;display:flex;ju
 </main>
 <nav id="nav"><button data-v="phone">Телефон</button><button data-v="new">Характеристики</button><button data-v="calc">Проверка</button><button data-v="cost">Смета</button></nav>
 
-<script src="data.js?v=20261229080646"></script>
+<script src="data.js?v=20261229090622"></script>
 <script>
 { // ---------------------------------------------------------------- страницы с текстом
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/(\d) (?=\d{3}(?!\d))/g,'$1\u00a0').replace(/(\d) (?=(₽|мм|см|Вт|°C|Мп|мА|м\/с|ГБ|В\b|А\b|г\b|%))/g,'$1\u00a0'), rub=v=>Math.round(v).toLocaleString('ru-RU').replace(/\s/g,' ')+' ₽';
@@ -174,10 +174,10 @@ const show=()=>{let v=location.hash.slice(1);if(!['phone','new','calc','cost'].i
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.v;show()}};addEventListener('hashchange',show);show();
 }
 </script>
-<script src="screens.js?v=20261229080646"></script>
-<script type="module" src="view.js?v=20261229080646"></script>
+<script src="screens.js?v=20261229090622"></script>
+<script type="module" src="view.js?v=20261229090622"></script>
 <script>
-(()=>{const V='20261229080646';let t=0;async function look(){if(document.hidden||Date.now()-t<2e4)return;t=Date.now();try{const v=(await(await fetch('version.txt?'+t,{cache:'no-store'})).text()).trim();if(/^\d+$/.test(v)&&v>V){let k='';try{k=sessionStorage.getItem('v')}catch(e){}if(k!==v){try{sessionStorage.setItem('v',v)}catch(e){}location.replace(location.pathname+'?'+v)}}}catch(e){}}
+(()=>{const V='20261229090622';let t=0;async function look(){if(document.hidden||Date.now()-t<2e4)return;t=Date.now();try{const v=(await(await fetch('version.txt?'+t,{cache:'no-store'})).text()).trim();if(/^\d+$/.test(v)&&v>V){let k='';try{k=sessionStorage.getItem('v')}catch(e){}if(k!==v){try{sessionStorage.setItem('v',v)}catch(e){}location.replace(location.pathname+'?'+v)}}}catch(e){}}
 look();addEventListener('visibilitychange',look);addEventListener('pageshow',look);setInterval(look,3e5)})()
 </script>
 </body>
