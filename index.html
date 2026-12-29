@@ -148,7 +148,7 @@ details{border-top:1px solid var(--line)}summary{list-style:none;display:flex;ju
 </main>
 <nav id="nav"><button data-v="phone">Телефон</button><button data-v="new">Характеристики</button><button data-v="calc">Проверка</button><button data-v="cost">Смета</button></nav>
 
-<script src="data.js?v=20261227124604"></script>
+<script src="data.js?v=20261229043457"></script>
 <script>
 { // ---------------------------------------------------------------- страницы с текстом
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/(\d) (?=\d{3}(?!\d))/g,'$1\u00a0').replace(/(\d) (?=(₽|мм|см|Вт|°C|Мп|мА|м\/с|ГБ|В\b|А\b|г\b|%))/g,'$1\u00a0'), rub=v=>Math.round(v).toLocaleString('ru-RU').replace(/\s/g,' ')+' ₽';
@@ -165,7 +165,7 @@ $('pw').innerHTML=DATA.pow.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).
 const Q=DATA.cost,sum=(a,k)=>a.reduce((s,r)=>s+r[k],0),plan=sum(Q,3),cap=sum(Q,4),G=[...new Set(Q.map(r=>r[6]))],MAX=120000;
 $('sum').textContent=rub(plan);$('mid').innerHTML=esc(`Столько стоит телефон по плану. До потолка в ${rub(MAX)} остаётся запас ${rub(MAX-plan)}. Без инструментов и SSD.`);
 const K=DATA.rate,cprice=y=>{const v=y*K.cny,d=Math.max(0,(v-200*K.eur)*.15);return v*1.05+900+d+.22*(v+d)};
-const setC=()=>{const y=+$('cn').value,c=cprice(y),t=c+K.rest,ok=c<=Q[0][4],no=t>MAX,r=v=>rub(Math.round(v/10)*10);$('cy').textContent='¥'+y.toLocaleString('ru-RU').replace(/\s/g,'\u00a0');
+const setC=()=>{const y=+$('cn').value,c=cprice(y),t=c+K.rest,ok=Math.round(c/100)*100<=Q[0][4],no=t>MAX,r=v=>rub(Math.round(v/10)*10);$('cy').textContent='¥'+y.toLocaleString('ru-RU').replace(/\s/g,'\u00a0');
  $('vr').className='vr'+(ok?'':' no');$('vr').innerHTML=`С налогом и доставкой: <b>${esc(r(c))}</b>. Весь телефон: <b>${esc(r(t))}</b>.<br>${ok?'Можно брать.':no?'Не берём: выше потолка.':'Не берём: на остальные детали не остаётся запаса.'}`;
  $('seg').innerHTML=G.map((g,i)=>`<i style="flex:${i?sum(Q.filter(r=>r[6]===g),3):c} 0 0"></i>`).join('')+(t<MAX?`<i class="fr" style="flex:${MAX-t} 0 0"></i>`:'')};
 $('cn').value=3000;$('cn').oninput=setC;setC();
@@ -174,10 +174,10 @@ const show=()=>{let v=location.hash.slice(1);if(!['phone','new','calc','cost'].i
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.v;show()}};addEventListener('hashchange',show);show();
 }
 </script>
-<script src="screens.js?v=20261227124604"></script>
-<script type="module" src="view.js?v=20261227124604"></script>
+<script src="screens.js?v=20261229043457"></script>
+<script type="module" src="view.js?v=20261229043457"></script>
 <script>
-(()=>{const V='20261227124604';let t=0;async function look(){if(document.hidden||Date.now()-t<2e4)return;t=Date.now();try{const v=(await(await fetch('version.txt?'+t,{cache:'no-store'})).text()).trim();if(/^\d+$/.test(v)&&v>V){let k='';try{k=sessionStorage.getItem('v')}catch(e){}if(k!==v){try{sessionStorage.setItem('v',v)}catch(e){}location.replace(location.pathname+'?'+v)}}}catch(e){}}
+(()=>{const V='20261229043457';let t=0;async function look(){if(document.hidden||Date.now()-t<2e4)return;t=Date.now();try{const v=(await(await fetch('version.txt?'+t,{cache:'no-store'})).text()).trim();if(/^\d+$/.test(v)&&v>V){let k='';try{k=sessionStorage.getItem('v')}catch(e){}if(k!==v){try{sessionStorage.setItem('v',v)}catch(e){}location.replace(location.pathname+'?'+v)}}}catch(e){}}
 look();addEventListener('visibilitychange',look);addEventListener('pageshow',look);setInterval(look,3e5)})()
 </script>
 </body>
