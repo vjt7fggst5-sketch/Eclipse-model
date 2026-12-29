@@ -86,7 +86,7 @@ h2{font-size:18px;margin:30px 0 10px}
   <h1 class="big">Что умеет телефон</h1>
   <div class="sp" id="spec"></div>
   <h2>Сколько FPS в играх</h2>
-  <p class="nt" style="margin:0 0 14px">Нажми на игру. Справа от названия — FPS на идеальных настройках: лучшая картинка, при которой игра идёт ровно. 30 — играть можно, 60 — плавно.</p>
+  <p class="nt" style="margin:0 0 14px">Сверху самые тяжёлые для телефона, внизу самые лёгкие. Нажми на игру. Справа от названия — FPS на идеальных настройках: лучшая картинка, при которой игра идёт ровно. 30 — играть можно, 60 — плавно.</p>
   <div class="gm" id="games"></div>
   <p class="nt" style="margin:12px 0 0"><b>Замер</b> — намерили на такой же консоли. <b>Расчёт</b> — взял замеры этого же чипа и пересчитал на наши 20 Вт и на эти настройки. <b>Оценка</b> — точных замеров нет, ошибка может быть четверть в любую сторону.</p>
   <p class="nt" style="margin:8px 0 0">Всё для картинки 1920 × 1080, если рядом не написано другое. По бокам нашего экрана будут чёрные полосы. На весь экран, 2400 × 1080, FPS примерно на 13 % меньше.</p>
@@ -151,7 +151,7 @@ details{border-top:1px solid var(--line)}summary{list-style:none;display:flex;ju
 </main>
 <nav id="nav"><button data-v="phone">Телефон</button><button data-v="new">Характеристики</button><button data-v="calc">Проверка</button><button data-v="cost">Смета</button></nav>
 
-<script src="data.js?v=20261229111302"></script>
+<script src="data.js?v=20261229123454"></script>
 <script>
 { // ---------------------------------------------------------------- страницы с текстом
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/(\d) (?=\d{3}(?!\d))/g,'$1\u00a0').replace(/(\d) (?=(₽|мм|см|Вт|°C|Мп|мА|м\/с|ГБ|В\b|А\b|г\b|%))/g,'$1\u00a0'), rub=v=>Math.round(v).toLocaleString('ru-RU').replace(/\s/g,' ')+' ₽';
@@ -178,10 +178,10 @@ const show=()=>{let v=location.hash.slice(1);if(!['phone','new','calc','cost'].i
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.v;show()}};addEventListener('hashchange',show);show();
 }
 </script>
-<script src="screens.js?v=20261229111302"></script>
-<script type="module" src="view.js?v=20261229111302"></script>
+<script src="screens.js?v=20261229123454"></script>
+<script type="module" src="view.js?v=20261229123454"></script>
 <script>
-(()=>{const V='20261229111302';let t=0;async function look(){if(document.hidden||Date.now()-t<2e4)return;t=Date.now();try{const v=(await(await fetch('version.txt?'+t,{cache:'no-store'})).text()).trim();if(/^\d+$/.test(v)&&v>V){let k='';try{k=sessionStorage.getItem('v')}catch(e){}if(k!==v){try{sessionStorage.setItem('v',v)}catch(e){}location.replace(location.pathname+'?'+v)}}}catch(e){}}
+(()=>{const V='20261229123454';let t=0;async function look(){if(document.hidden||Date.now()-t<2e4)return;t=Date.now();try{const v=(await(await fetch('version.txt?'+t,{cache:'no-store'})).text()).trim();if(/^\d+$/.test(v)&&v>V){let k='';try{k=sessionStorage.getItem('v')}catch(e){}if(k!==v){try{sessionStorage.setItem('v',v)}catch(e){}location.replace(location.pathname+'?'+v)}}}catch(e){}}
 look();addEventListener('visibilitychange',look);addEventListener('pageshow',look);setInterval(look,3e5)})()
 </script>
 </body>
