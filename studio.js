@@ -74,9 +74,9 @@ void main(){vec2 u=uv0;float e=1./512.;vec3 a=H(u),b=H(fract(u+vec2(e,0))),c=H(f
 const VS = `
 uniform sampler2D uPal;
 in vec4 aN;in vec2 aUv;in vec3 aO;
-out vec3 vP,vW,vN;out vec2 vUv,vAo;flat out vec4 m0,m1,m2;flat out vec3 vZ;
+out vec3 vP,vW,vN;out vec2 vUv,vAo;flat out vec4 m0,m1,m2;flat out vec3 vZ,vX;
 void main(){int k=int(aO.z*255.+.5);m0=texelFetch(uPal,ivec2(0,k),0);m1=texelFetch(uPal,ivec2(1,k),0);m2=texelFetch(uPal,ivec2(2,k),0);
- vP=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=mat3(modelMatrix)*aN.xyz;vUv=aUv;vAo=aO.xy;vZ=mat3(modelMatrix)[2];gl_Position=projectionMatrix*viewMatrix*w;}`;
+ vP=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=mat3(modelMatrix)*aN.xyz;vUv=aUv;vAo=aO.xy;vZ=mat3(modelMatrix)[2];vX=mat3(modelMatrix)[0];gl_Position=projectionMatrix*viewMatrix*w;}`;
 
 // ---------- материалы: одна программа на весь телефон
 const COMMON = `
@@ -173,25 +173,28 @@ base*=d.a;
 
 // ---------- стекло: чёрная печать по краю, отражения сверху
 const FG = `${COMMON}
-in vec3 vP,vW,vN;in vec2 vUv,vAo;flat in vec4 m0,m1,m2;flat in vec3 vZ;out vec4 o;uniform int uG;uniform float uFade;
+in vec3 vP,vW,vN;in vec2 vUv,vAo;flat in vec4 m0,m1,m2;flat in vec3 vZ,vX;out vec4 o;uniform int uG;uniform float uFade,uCs;
 float rr(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 void main(){vec3 V=normalize(cameraPosition-vW),N=normalize(vN);if(!gl_FrontFacing)N=-N;float nv=clamp(dot(N,V),.02,1.);
  float f=(uG==0?.018:.04)+.96*pow(1.-nv,5.);vec3 L=uG==1?studio(vW,reflect(-V,N),.0014):vec3(0.);vec3 c;float a;
  if(uG==0){ // лицевое стекло
-  vec2 p=vP.xy;vec3 ov=normalize(vec3(dot(V,normalize(dFdx(vW))),dot(V,normalize(dFdy(vW))),nv));
-  float w=fwidth(p.y)+fwidth(p.x);w=max(w*.5,.004);
-  float m=smoothstep(-w,w,rr(p-vec2(0.,1.),vec2(34.86,77.36),4.1)); // активная зона прозрачна
-  m*=smoothstep(-w,w,length(p-vec2(-24.8,82.2))-2.35);            // окно камеры
-  float ir=1.-smoothstep(-w,w,rr(p-vec2(13.,83.2),vec2(2.6,1.15),1.15));
-  bool top=abs(dot(N,vZ))>.8;if(top&&vP.z<20.9)discard;
+  bool top=abs(dot(N,vZ))>.8;vec2 p=vP.xy;
+  // чёрная печать лежит под стеклом, вплотную к экрану: смотрим сквозь толщу до неё
+  vec2 q=p;if(top){vec3 zz=normalize(vZ),xx=normalize(vX);q-=vec2(dot(V,xx),dot(V,cross(zz,xx)))/max(dot(V,zz),.03)*max(vP.z-20.5,0.);}
+  float w=fwidth(q.y)+fwidth(q.x);w=max(w*.5,.004);
+  float m=smoothstep(-w,w,rr(q-vec2(0.,1.),vec2(34.86,77.36),4.1)); // активная зона прозрачна
+  m*=smoothstep(-w,w,length(q-vec2(-24.8,82.2))-2.35);            // окно камеры
+  float ir=1.-smoothstep(-w,w,rr(q-vec2(13.,83.2),vec2(2.6,1.15),1.15));
+  if(top&&vP.z<20.9)discard;
   // экран не бликует: стекло с просветлением, свет ламп видно только на кромке
-  if(top)c=room(reflect(-V,N),.2)*(.004+.10*pow(1.-nv,4.));else c=studio(vW,reflect(-V,N),.05)*f*.45;vec3 pr=mix(vec3(.0035),vec3(.012,.004,.006),ir);a=mix(.0,1.,m);if(!top){a=max(a,.55*m+.25);}
+  // под защитным стеклом лицевое второй раз не отражает: между ними клей
+  if(top)c=room(reflect(-V,N),.2)*(.004+.10*pow(1.-nv,4.))*(1.-uCs*(1.-smoothstep(-w,w,rr(p-vec2(0.,1.),vec2(35.6,78.9),4.))));else c=studio(vW,reflect(-V,N),.05)*f*.45;vec3 pr=mix(vec3(.0035),vec3(.012,.004,.006),ir);a=mix(.0,1.,m);if(!top){a=max(a,.55*m+.25);}
   c+=pr*m*irr(N)*.3183;c*=mix(vec3(1.),vec3(.96,1.,1.03),.5);
  }else if(uG==1){ // стекло камеры: просветление даёт цвет
   float g=pow(1.-nv,1.5);vec3 t=mix(vec3(.62,.66,1.15),vec3(.45,1.05,.8),g);c=L*(.010*t+.96*pow(1.-nv,5.));vec2 z=vP.xy-vec2(26.,71.);float w=max(fwidth(z.x)+fwidth(z.y),.004)*.5,k=smoothstep(-w,w,length(z)-3.98);a=mix(.05,1.,k);c+=vec3(.0025)*k*irr(N)*.3183;
  }else if(uG==2){ // линза вспышки
   c=studio(vW,reflect(-V,N),.02)*f*.5+vec3(.95,.86,.55)*irr(N)*.05;a=.22;
- }else{c=(abs(dot(N,vZ))>.8?room(reflect(-V,N),.2)*(.006+.12*pow(1.-nv,4.)):studio(vW,reflect(-V,N),.05)*f*.45)*uFade;a=.03*uFade;}
+ }else{float e=1.-smoothstep(.8,.995,abs(dot(N,vZ)));c=mix(room(reflect(-V,N),.2)*(.004+.10*pow(1.-nv,4.)),studio(vW,reflect(-V,N),.12)*f*.2,e)*uFade;a=(.01+.10*e)*uFade;}
  c+=uHiC*uHi*.5;a=max(a,uHi*.25);
  o=vec4(srgb(tone(c)),a);}`;
 
