@@ -99,6 +99,7 @@ vec3 srgb(vec3 c){return mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.
 const FS = `${COMMON}
 in vec3 vP,vW,vN;in vec2 vUv,vAo;flat in vec4 m0,m1,m2;flat in vec3 vZ;out vec4 o;
 uniform sampler2D uAt,uAh,uBk;uniform vec3 uBs;uniform float uLs,uCs;
+uniform float uXy;
 float outline(vec2 p){vec2 q=abs(p-vec2(0.,.7))-vec2(31.9,78.5);return length(max(q,0.))+min(max(q.x,q.y),0.)-10.;}
 #ifdef PANEL
 uniform sampler2D uS0,uS1;uniform float uSX,uOn,uGap;uniform vec4 uAct;
@@ -113,6 +114,9 @@ vec3 lcd(sampler2D S,vec2 u){ // точки AMOLED: зелёная в каждо
  vec3 s=e*.42+min(e*2.,vec3(1.))*vec3(D*(1.-odd),G,D*odd);return mix(c,min(s,vec3(1.)),smoothstep(.62,.22,f));}
 #endif
 void main(){
+#ifdef XR
+ if(vP.y<uXy)discard; // рентген: ниже линии сканера корпус уже прозрачный
+#endif
  vec3 V=normalize(cameraPosition-vW),Ng=normalize(vN),N=Ng;
  vec3 base=m0.rgb;float metal=m0.a,rough=m1.x,cc=m2.x;
  bool at=m2.y>1.5&&m2.y<2.5;vec2 u=vUv*m1.z*(at?.64:1.);vec4 d=texture(uDet,vec3(u,m1.y));
@@ -164,6 +168,9 @@ base*=d.a;
   vec2 cp=vP.xy-(rear?vec2(31.4,64.6):vec2(-24.8,82.2));float R0=rear?2.2:1.45,pr=length(cp+dot(V-A*dot(V,A),vec3(1,0,0))*0.)/R0;
   float ir=smoothstep(.40,.46,pr)*(1.-smoothstep(.86,.98,pr));
   c=I*ao+vec3(.0016,.0014,.0024)+vec3(.0040,.0042,.0050)*ir*E;}
+#ifdef XR
+ c+=vec3(1.,.40,.10)*1.5*exp(-(vP.y-uXy)*.8);
+#endif
  c+=uHiC*uHi*(.35+.65*pow(1.-nv,2.));
 #ifdef CUT
  o=vec4(srgb(tone(c))*cov,cov);}
@@ -173,9 +180,13 @@ base*=d.a;
 
 // ---------- стекло: чёрная печать по краю, отражения сверху
 const FG = `${COMMON}
-in vec3 vP,vW,vN;in vec2 vUv,vAo;flat in vec4 m0,m1,m2;flat in vec3 vZ,vX;out vec4 o;uniform int uG;uniform float uFade,uCs;
+in vec3 vP,vW,vN;in vec2 vUv,vAo;flat in vec4 m0,m1,m2;flat in vec3 vZ,vX;out vec4 o;uniform int uG;uniform float uFade,uCs,uXy;
 float rr(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
-void main(){vec3 V=normalize(cameraPosition-vW),N=normalize(vN);if(!gl_FrontFacing)N=-N;float nv=clamp(dot(N,V),.02,1.);
+void main(){
+#ifdef XR
+ if(vP.y<uXy)discard;
+#endif
+ vec3 V=normalize(cameraPosition-vW),N=normalize(vN);if(!gl_FrontFacing)N=-N;float nv=clamp(dot(N,V),.02,1.);
  float f=(uG==0?.018:.04)+.96*pow(1.-nv,5.);vec3 L=uG==1?studio(vW,reflect(-V,N),.0014):vec3(0.);vec3 c;float a;
  if(uG==0){ // лицевое стекло
   bool top=abs(dot(N,vZ))>.8;vec2 p=vP.xy;
@@ -205,6 +216,13 @@ void main(){vec3 V=normalize(cameraPosition-vW),N=normalize(vN);if(!gl_FrontFaci
  c+=uHiC*uHi*.5;a=max(a,uHi*.25);
  o=vec4(srgb(tone(c)),a);}`;
 
+// ---------- рентген: от корпуса остаётся прозрачная оболочка со светлым или тёмным краем
+const FX = `${COMMON}
+in vec3 vP,vW,vN;in vec2 vUv,vAo;flat in vec4 m0,m1,m2;flat in vec3 vZ,vX;out vec4 o;uniform float uXy,uXd;
+void main(){if(vP.y>uXy)discard;vec3 V=normalize(cameraPosition-vW),N=normalize(vN);if(!gl_FrontFacing)N=-N;float nv=clamp(abs(dot(N,V)),0.,1.),r=pow(1.-nv,1.7),f=.04+.96*pow(1.-nv,5.),k=clamp(length(fwidth(normalize(vN)))*1.1,0.,1.);r=max(r,k*.75);
+ float a=mix(.04+.62*r,.02+.42*r,uXd);vec3 c=mix(vec3(.026,.031,.042),vec3(.42,.50,.60),uXd)*a+studio(vW,reflect(-V,N),.16)*mix(.003+.045*f,.003+.10*f,uXd);
+ float g=exp(-(uXy-vP.y)*.35);c+=vec3(1.,.40,.10)*.9*g;a+=.35*g;o=vec4(srgb(tone(c)),clamp(a,0.,1.));}`;
+
 // тень на полу: след телефона, снятый снизу и размытый (узко вблизи пола, широко вдали). Считается, только когда детали сдвинулись
 const FF = `precision highp float;in vec3 vW;out vec4 o;uniform sampler2D uFl;uniform vec4 uFR;uniform float uK;
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
@@ -231,7 +249,7 @@ export class Studio {
     const e3 = f => BOXES.map(f);
     this.U = {
       uBC: { value: e3(b => b.C) }, uBU: { value: e3(b => b.U) }, uBV: { value: e3(b => b.V) }, uBL: { value: e3(b => new V3(...b.col).multiplyScalar(b.k)) }, uBH: { value: e3(b => new THREE.Vector2(b.hu, b.hv)) }, uRoom: { value: 1 },
-      uDet: { value: null }, uAt: { value: null }, uAh: { value: null }, uBk: { value: null }, uBs: { value: new V3() }, uLs: { value: 0 }, uCs: { value: 0 }, uPal: { value: null }, uSh0: { value: this.sm[0].depthTexture }, uSh1: { value: this.sm[1].depthTexture }, uSM0: { value: new THREE.Matrix4() }, uSM1: { value: new THREE.Matrix4() }, uKD: { value: [new V3(), new V3()] }, uKC: { value: [new V3(), new V3()] },
+      uDet: { value: null }, uAt: { value: null }, uAh: { value: null }, uBk: { value: null }, uBs: { value: new V3() }, uLs: { value: 0 }, uCs: { value: 0 }, uXy: { value: -99 }, uXd: { value: 0 }, uPal: { value: null }, uSh0: { value: this.sm[0].depthTexture }, uSh1: { value: this.sm[1].depthTexture }, uSM0: { value: new THREE.Matrix4() }, uSM1: { value: new THREE.Matrix4() }, uKD: { value: [new V3(), new V3()] }, uKC: { value: [new V3(), new V3()] },
       uSH: { value: [...Array(9)].map(() => new V3()) }, uSR: { value: new THREE.Vector2(SZ, .3) }, uExp: { value: 1.12 }, uSolo: { value: 0 }, uHiC: { value: new V3(1.0, .34, .05) }
     };
     this.lights(); this.tiles(); this.post(); this.floorInit();
@@ -273,6 +291,11 @@ export class Studio {
     const g = kind === 'glass', m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: g ? FG : FS, defines: def, uniforms: { ...this.U, uHi: { value: 0 }, ...extra }, transparent: g, depthWrite: !g, side: g ? THREE.DoubleSide : THREE.FrontSide });
     if (g) { m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.OneFactor; m.blendDstAlpha = THREE.OneMinusSrcAlphaFactor; } return m;
   }
+  // оболочка в два прохода: сначала только глубина, потом цвет, чтобы слои не складывались в муть
+  ghost(first) {
+    const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FX, uniforms: this.U, transparent: true, depthWrite: first, colorWrite: !first, side: THREE.DoubleSide });
+    m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.OneFactor; m.blendDstAlpha = THREE.OneMinusSrcAlphaFactor; if (!first) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; } return m;
+  }
   floorMat() { const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VF, fragmentShader: FF, uniforms: this.fU, transparent: true, depthWrite: false }); m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.OneFactor; m.blendDstAlpha = THREE.OneMinusSrcAlphaFactor; return m; }
   // холст всегда в родном разрешении экрана; на обычном мониторе рисуем вдвое крупнее и сжимаем
   size(w, h) {
@@ -284,7 +307,7 @@ export class Studio {
   bounds(c, r) { this.bc = c; this.br = r; }
   // тени считаются заново, только когда сдвинулись детали; при повороте камеры они те же самые
   shadows() {
-    const L = this.lc, r = this.br, R = this.R, U = this.U, S = this.scene, hid = []; for (const m of this.noShadow) if (m.visible) { m.visible = false; hid.push(m); }
+    const L = this.lc, r = this.br, R = this.R, U = this.U, S = this.scene, hid = []; for (const m of [...this.noShadow, ...(this.xs || [])]) if (m.visible) { m.visible = false; hid.push(m); }
     U.uSR.value.y = Math.max(.12, 2 * r / 512 * .7); S.overrideMaterial = this.depth;
     for (let k = 0; k < 2; k++) { const d = U.uKD.value[k]; L.position.copy(this.bc).addScaledVector(d, 700); L.up.set(0, 1, 0); L.lookAt(this.bc); L.left = L.bottom = -r; L.right = L.top = r; L.near = 700 - r * 1.6; L.far = 700 + r * 1.6; L.updateProjectionMatrix(); L.updateMatrixWorld(true);
       U['uSM' + k].value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(L.projectionMatrix).multiply(L.matrixWorldInverse); R.setRenderTarget(this.sm[k]); R.clear(); R.render(S, L); }

@@ -1,6 +1,6 @@
 /* Eclipse O01 rev.T: 3D-модель. Оси чертежа: X вправо (вид с экрана), Y к верхнему торцу, Z от спинки к экрану, мм. */
 import * as THREE from 'three';
-import { Studio } from './studio.js?v=20261230213616';
+import { Studio } from './studio.js?v=20261230235918';
 const $=i=>document.getElementById(i), V3=THREE.Vector3, Q4=THREE.Quaternion, M4=THREE.Matrix4;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cv=$('cv'), ST=new Studio(cv), {scene,cam}=ST;
@@ -22,18 +22,24 @@ const fonts=document.fonts&&document.fonts.load?Promise.all([500,600,700,800].ma
 const PAN={uS0:{value:scr.home},uS1:{value:scr.game},uSX:{value:0},uOn:{value:20.3},uGap:{value:0},uAct:{value:new THREE.Vector4(0,YC,AW,AH)}};
 let face='home';
 // ---------- сборка сцены из точной сетки
+// ---------- рентген: SH остаётся прозрачной оболочкой, SK пропадает совсем, остальное видно как есть
+const SH=new Set(['shell','glass','keyboard','puck_top','puck_low','stand','card_cap']), SK=new Set(['panel','screen_tape','glass_ring','end_plates','end_strip','midplate','heat_foil','frame_ribs','ceiling','floor_top','floor_low','stand_floor','mesh_in','mesh_out','mesh_sound','stand_steel','stand_grip','hinge_cover','corner_pads','foam','cell_film','chip_pads','board_pads','air_seal','standoffs','feet','cam_ring','usb_seal']);
+const skin=[], ghost=[];
+function xray(){const x=S.xr,on=x>0;ST.U.uXy.value=-93+225*ez(x);ST.xs=on?skin.map(q=>q.m):null;for(const q of skin){q.m.visible=x<1;q.m.material=on?q.b:q.a}for(const m of ghost)m.visible=on}
+const night=()=>{ST.U.uXd.value=(getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g)||[255])[0]<.6*255?1:0};
 const MT={}, hid={c:new Set(),o:new Set()}, U1={solo:0};
 function part(b){if(/^ant_(rod|cap|tail)/.test(b.id))for(let i=0;i<b.ao.length;i+=4){b.ao[i]=b.ao[i+1]=b.id==='ant_cap'?235:255}
  const g=new THREE.BufferGeometry(),A=(n,a,k,z)=>g.setAttribute(n,new THREE.BufferAttribute(a,k,z));A('position',b.p,3);A('aN',b.n,4,true);A('aUv',b.uv,2);A('aO',b.ao,4,true);g.setIndex(new THREE.BufferAttribute(b.ix,1));
  g.boundingBox=new THREE.Box3(new V3(...b.bb.slice(0,3)),new V3(...b.bb.slice(3)));g.boundingSphere=g.boundingBox.getBoundingSphere(new THREE.Sphere());return g}
-function wire(m,k){m.matrixAutoUpdate=true;m.onBeforeRender=(r,s,c,g,t)=>{if(!t.uniforms||!t.uniforms.uHi)return;t.uniforms.uHi.value=m.userData.hi||0;t.uniforms.uSolo.value=Math.max(U1.solo,m.userData.out?m.userData.out():0);if(t.uniforms.uLs)t.uniforms.uLs.value=m.userData.ls;t.uniformsNeedUpdate=true};return m}
+function wire(m,k){m.matrixAutoUpdate=true;m.onBeforeRender=(r,s,c,g,t)=>{if(!t.uniforms||!t.uniforms.uHi)return;t.uniforms.uHi.value=m.userData.hi||0;t.uniforms.uSolo.value=Math.max(U1.solo,S.xr>0&&!m.userData.sk?1:0,m.userData.out?m.userData.out():0);if(t.uniforms.uLs)t.uniforms.uLs.value=m.userData.ls;t.uniformsNeedUpdate=true};return m}
+function matX(id,glass){return glass?MT.xg=MT.xg||ST.mat('glass',{uG:{value:0},uFade:{value:1}},{XR:1}):id==='panel'?MT.xp=MT.xp||ST.mat('solid',PAN,{PANEL:1,XR:1}):/^mesh_/.test(id)?matFor(id):MT.xs=MT.xs||ST.mat('solid',{},{XR:1})}
 function matFor(id,glass){if(glass){const k={glass:0,cam_glass:1,heat_trim:1,ir_window:1,tof_window:1,flash:2}[id];return MT['g'+k]=MT['g'+k]||ST.mat('glass',{uG:{value:k},uFade:{value:1}})}
  if(id==='panel')return MT.panel=MT.panel||ST.mat('solid',PAN,{PANEL:1});
  if(/^mesh_/.test(id))return MT.cut=MT.cut||Object.assign(ST.mat('solid',{},{CUT:1}),{side:THREE.DoubleSide,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor});
  return MT.solid=MT.solid||ST.mat('solid')}
 const parts=[];
 function build(list){
- for(const b of list){const root=new THREE.Group();root.userData=b;const g=part(b),n=b.t-b.g;const add=(from,cnt,glass)=>{const h=glass&&n?g.clone():g;h.setDrawRange(from*3,cnt*3);const m=wire(new THREE.Mesh(h,matFor(b.id,glass)));m.userData={id:b.id,hi:0,ls:/^(cam_|heat_cam|heat_trim|flash|bumper|ib_pins)/.test(b.id)?-1:0,out:RODS[b.id]!==undefined?()=>cl(S.an*4,0,1):b.id==='keyboard'?()=>Math.max(cl(S.kb*2,0,1),cl(S.gm*4,0,1)):/^puck/.test(b.id)?()=>Math.max(cl(S.pk*2,0,1),cl(S.gm*4,0,1)):SWING.test(b.id)?()=>Math.max(S.st,cl(S.gm*2-1,0,1)):null};m.frustumCulled=false;if(glass){m.renderOrder=b.id==='glass'?9:7;ST.noShadow.push(m)}if(m.userData.out&&!m.userData.ls)m.userData.ls=1;root.add(m);parts.push(m)};
+ for(const b of list){const root=new THREE.Group();root.userData=b;const g=part(b),n=b.t-b.g;const add=(from,cnt,glass)=>{const h=glass&&n?g.clone():g;h.setDrawRange(from*3,cnt*3);const m=wire(new THREE.Mesh(h,matFor(b.id,glass)));m.userData={id:b.id,hi:0,ls:/^(cam_|heat_cam|heat_trim|flash|bumper|ib_pins)/.test(b.id)?-1:0,out:RODS[b.id]!==undefined?()=>cl(S.an*4,0,1):b.id==='keyboard'?()=>Math.max(cl(S.kb*2,0,1),cl(S.gm*4,0,1)):/^puck/.test(b.id)?()=>Math.max(cl(S.pk*2,0,1),cl(S.gm*4,0,1)):SWING.test(b.id)?()=>Math.max(S.st,cl(S.gm*2-1,0,1)):null};m.frustumCulled=false;if(glass){m.renderOrder=b.id==='glass'?9:7;ST.noShadow.push(m)}if(m.userData.out&&!m.userData.ls)m.userData.ls=1;root.add(m);parts.push(m);if(SH.has(b.id)||SK.has(b.id)){m.userData.sk=1;skin.push({m,a:m.material,b:matX(b.id,glass)})}if(SH.has(b.id))for(const k of[1,0]){const q=new THREE.Mesh(h,MT['h'+k]=MT['h'+k]||ST.ghost(!!k));q.userData={id:b.id};q.frustumCulled=false;q.visible=false;q.renderOrder=k?12:12.5;ST.noShadow.push(q);ghost.push(q);root.add(q)}};
   if(n)add(0,n,false);if(b.g)add(n,b.g,true);P[b.id]=root;
   if(loose.includes(b.id)){root.matrixAutoUpdate=false;scene.add(root)}else if(SWING.test(b.id)){root.position.set(-HX,0,-HZ);stand.add(root)}else phone.add(root)}
  const g=plate(80.4,173.6,8.3,.7,21.23,.33,.2,[0,84.3,12,2]);const m=wire(new THREE.Mesh(conv(g,'gblack'),ST.mat('glass',{uG:{value:3},uFade:{value:1}})));m.geometry.computeBoundingBox();m.renderOrder=10;const pr=new THREE.Group();pr.add(m);pr.userData={id:'protector',name:'Защитное стекло'};m.userData={id:'protector'};P.protector=pr;phone.add(pr);parts.push(m);ST.noShadow.push(m);P.bumper.visible=pr.visible=false;
@@ -61,7 +67,7 @@ const c40=Math.cos(41*Math.PI/180),s40=Math.sin(41*Math.PI/180);
 const HOLD={q:new Q4(),p:new V3(0,0,-ZC)}, GAME={q:basis([0,c40,-s40],[-1,0,0],[0,s40,c40]),p:new V3(0,30-95,-12)};
 const at=(q,c,t)=>({q,p:new V3(...t).sub(new V3(...c).applyQuaternion(q))}), up=basis([0,0,-1],[-1,0,0],[0,1,0]), dn=basis([1,0,0],[0,0,1],[0,-1,0]);
 const TABLE={keyboard:at(up,[20.4,-15.9,.3],[0,-95,66]),puck_top:at(dn,[-20.2,65.4,2.9],[-98,-95,66]),puck_low:at(dn,[-20.2,-65.4,2.9],[98,-95,66])};
-const S={an:0,kb:0,pk:0,ex:0,gm:0,sz:0,st:0,cs:0,as:0,dr:0}, T={...S}; let sel=null, dirty=true;
+const S={an:0,kb:0,pk:0,ex:0,xr:0,gm:0,sz:0,st:0,cs:0,as:0,dr:0}, T={...S}; let sel=null, dirty=true;
 const v={yaw:-.5,pit:.16,d:790,tx:0,ty:0,tz:0}, w={...v};
 const ez=t=>t*t*(3-2*t), cl=(x,a,b)=>Math.max(a,Math.min(b,x)), _m=new M4(), _p=new V3(), _q=new Q4(), one=new V3(1,1,1);
 // игровой режим по шагам: достать клавиатуру и тачпады -> обвести их вокруг телефона и положить -> повернуть телефон и поставить
@@ -97,9 +103,9 @@ function pose(){if((S.gm>.78)!==game){game=!game;faces()}const G=S.gm,g=seg(G,.5
  for(const o of ghosts)o.visible=S.sz>.01,o.position.z=o.userData.z-260*(1-ez(S.sz));dims.visible=S.sz>.7;if(dims.visible){const q=ez(cl((S.sz-.7)/.3,0,1));for(const m of dims.children)m.material.opacity=q}
  floor.material.uniforms.uK.value=1-.0*G;{const q=Math.max(S.dr,S.sz);ground.visible=q>.01;ground.material.opacity=ez(q);ground.position.x=S.sz>S.dr?50*ez(S.sz):0}
  ST.U.uBs.value.set(Math.max(cl(S.pk*2,0,1),cl(S.gm*4,0,1)),Math.max(cl(S.kb*2,0,1),cl(S.gm*4,0,1)),Math.max(S.st,cl(S.gm*2-1,0,1)));
- U1.solo=Math.max(ez(cl(S.ex*1.4,0,1)),S.as>0?ez(S.as):0);
+ xray();U1.solo=Math.max(ez(cl(S.ex*1.4,0,1)),S.as>0?ez(S.as):0);
  // чего не видно, то не рисуем
- {const all=S.ex>0||S.as>0,open=S.kb>0||S.pk>0||S.st>0||S.gm>0;if(!all)for(const id of hid.c)if(P[id]&&(!open||hid.o.has(id))&&!(S.an>0&&RODS[id]!==undefined))P[id].visible=false}
+ {const all=S.ex>0||S.as>0||S.xr>0,open=S.kb>0||S.pk>0||S.st>0||S.gm>0;if(!all)for(const id of hid.c)if(P[id]&&(!open||hid.o.has(id))&&!(S.an>0&&RODS[id]!==undefined))P[id].visible=false}
  PAN.uSX.value=game?1:0;PAN.uGap.value=Math.max(ez(cl(S.ex*3,0,1)),S.as>0?1-stepIn('glass'):0)*.12;PAN.uS0.value=scr[face];
 }
 let game=false;
@@ -134,12 +140,12 @@ function fallTick(dt){if(!T.dr||S.dr<1||D.ph==='off'||D.ph==='rest')return false
  if(D.hit&&!was||D.still>=.12){if(D.still>=.12)D.ph='rest';bar()}return true}
 const ARC=[28,0];
 // шаг анимации: разборка и сравнение ждут, пока остальное вернётся на место, и наоборот
-const SOLO=/ex|sz|as|dr/;
+const SOLO=/ex|sz|as|dr|xr/;
 function step(dt){let mv=fallTick(dt)|antStep(dt)?true:false;if(S.as>0&&A.n!==A.t){const d=A.t-A.n;A.n+=calm?d:Math.sign(d)*Math.min(Math.abs(d),dt*(Math.abs(d)>1.01?3.2:1.25));mv=true}
  for(const k in S){const d=T[k]-S[k];if(Math.abs(d)<=1e-4){S[k]=T[k];continue}
   if(d>0&&!calm&&Object.keys(S).some(q=>q!==k&&S[q]>1e-3&&T[q]<S[q]&&(SOLO.test(k)||SOLO.test(q)))){mv=true;continue}
   if(k==='an'&&d<0&&(Math.abs(AN.t)>.01||Math.abs(AN.z)>.01)&&!calm){mv=true;continue}
-  const sp=calm?1e3:(k==='an'?.8:k==='gm'?.36:k==='sz'?2.4:k==='kb'?.9:1.1);S[k]+=Math.sign(d)*Math.min(Math.abs(d),sp*dt);mv=true}
+  const sp=calm?1e3:(k==='an'?.8:k==='gm'?.36:k==='sz'?2.4:k==='kb'?.9:k==='xr'?.62:1.1);S[k]+=Math.sign(d)*Math.min(Math.abs(d),sp*dt);mv=true}
  return mv}
 // ---------- рядом с iPhone: оба стоят на полу, экраны в одной плоскости, размеры подписаны
 const ghosts=[], IPH={x:103,W:78,L:163.4,T:8.75}, DM=[], dims=new THREE.Group();
@@ -243,7 +249,7 @@ $('bar').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return
  const sl=[...document.querySelectorAll('#bar .sg')].map(x=>x.scrollLeft);
  if(q.s){D.sc=+q.s;if(!DATA.drops[D.sc][1].some(r=>r[0]===D.how))D.how='Экраном';ground.paint(D.sc===3)}if(q.h)D.how=q.h;D.cased=D.sc===4;drop();document.querySelectorAll('#bar .sg').forEach((x,i)=>x.scrollLeft=sl[i])};
 // ---------- кнопки
-const CH=[['flip','Спинка'],['an','Антенна'],['gm','Игровой режим'],['kb','Клавиатура'],['pk','Тачпады'],['st','Опора'],['ex','Что внутри'],['as','Сборка'],['dr','Уронить'],['cs','Чехол и стекло'],['sz','Рядом с iPhone']];
+const CH=[['flip','Спинка'],['an','Антенна'],['gm','Игровой режим'],['kb','Клавиатура'],['pk','Тачпады'],['st','Опора'],['ex','Что внутри'],['xr','Рентген'],['as','Сборка'],['dr','Уронить'],['cs','Чехол и стекло'],['sz','Рядом с iPhone']];
 $('chips').innerHTML=CH.map(([k,t])=>`<button data-k="${k}" aria-pressed="false">${t}</button>`).join('');
 let back=false;
 function sync(){for(const b of $('chips').children){const k=b.dataset.k,on=k==='flip'?back:!!T[k];b.setAttribute('aria-pressed',on);if(k==='flip')b.textContent=back?'Экран':'Спинка'}faces()}
@@ -252,6 +258,7 @@ function go(k){choose(null);
  else{const on=!T[k],WITH=/^(cs|an|kb|pk|st|gm)$/;for(const q in T)if(q!==k&&!(WITH.test(k)&&WITH.test(q)&&(k==='cs'||q==='cs')))T[q]=0;T[k]=on?1:0; // чехол остаётся надетым, пока вынимаешь клавиатуру или крутишь антенну
   if(k==='an')AN.p='Прямо';
   if(on&&k==='as'){A.n=A.t=0}
+  if(k==='xr')night();
   if(on&&k==='sz')ground.paint(false);
   if(on&&k==='dr'){D.p.set(0,0,0);D.q.set(0,0,0,1);D.ph='off';ground.paint(D.sc===3);drop()}}
  bar();frame();back=Math.cos(w.yaw)<0;sync()}
@@ -266,10 +273,10 @@ function unpack(J,raw){let o=0;const i16=(n,k,st)=>{const a=new Int16Array(n*st)
  for(const b of J.parts){const n=b.v,q=i16(n,3,3),p=new Float32Array(n*3);for(let i=0;i<p.length;i++)p[i]=q[i]*.004;b.p=p;b.n=i8(n,3,Int8Array,4);const u=i16(n,2,2),f=new Float32Array(n*2);for(let i=0;i<f.length;i++)f[i]=u[i]/128;b.uv=f;b.ao=i8(n,3,Uint8Array,4);
   const m=b.t*3,ix=n>65535?new Uint32Array(m):new Uint16Array(m);let v=0;for(let i=0;i<m;i++){const z=raw[o+i]|raw[o+m+i]<<8|raw[o+2*m+i]<<16;v+=z>>>1^-(z&1);ix[i]=v}o+=3*m;b.ix=ix}}
 const paint=()=>new Promise(r=>setTimeout(r,0));
-(async()=>{try{const J=await(await fetch('model.json?v=20261230213616')).json();let n=0;const all=J.size+J.pics;const on=k=>{n+=k;$('pct').textContent=Math.min(99,Math.round(100*n/all))+' %'};
+(async()=>{try{const J=await(await fetch('model.json?v=20261230235918')).json();let n=0;const all=J.size+J.pics;const on=k=>{n+=k;$('pct').textContent=Math.min(99,Math.round(100*n/all))+' %'};
  const pic=async u=>{const b=new Blob([await get(u,on)],{type:'image/webp'}),lim=ST.R.capabilities.maxTextureSize<4096||(navigator.deviceMemory||8)<4;const o={premultiplyAlpha:'none',colorSpaceConversion:'none'};if(lim&&/atlas/.test(u))Object.assign(o,{resizeWidth:2048,resizeHeight:2048,resizeQuality:'high'});return createImageBitmap(b,o)};
- const [z,i1,i2,i3,w1,w2,w3]=await Promise.all([get('mesh.json?v=20261230213616',on),pic('atlas.webp?v=20261230213616'),pic('relief.webp?v=20261230213616'),pic('back.webp?v=20261230213616'),pic('wall.webp?v=20261230213616'),pic('hero.webp?v=20261230213616'),pic('covers.webp?v=20261230213616'),Promise.race([fonts,new Promise(r=>setTimeout(r,3000))])]);Object.assign(Screens.img,{wall:w1,hero:w2,covers:w3});for(const k in scr)scr[k].dispose(),delete scr[k];screens();fonts.then(screens);ST.atlas(i1,i2,i3);const raw=await inflate(b64(z));unpack(J,raw);PALN=J.pal.map(p=>p[0]);ST.palette(J.pal);for(const k in J.hid)hid[k]=new Set(J.hid[k]);
- ground=mkGround();build(J.parts);slab();rulers();
+ const [z,i1,i2,i3,w1,w2,w3]=await Promise.all([get('mesh.json?v=20261230235918',on),pic('atlas.webp?v=20261230235918'),pic('relief.webp?v=20261230235918'),pic('back.webp?v=20261230235918'),pic('wall.webp?v=20261230235918'),pic('hero.webp?v=20261230235918'),pic('covers.webp?v=20261230235918'),Promise.race([fonts,new Promise(r=>setTimeout(r,3000))])]);Object.assign(Screens.img,{wall:w1,hero:w2,covers:w3});for(const k in scr)scr[k].dispose(),delete scr[k];screens();fonts.then(screens);ST.atlas(i1,i2,i3);const raw=await inflate(b64(z));unpack(J,raw);PALN=J.pal.map(p=>p[0]);ST.palette(J.pal);for(const k in J.hid)hid[k]=new Set(J.hid[k]);
+ ground=mkGround();build(J.parts);night();matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',()=>{setTimeout(()=>{night();dirty=true},60)});{const w=new THREE.Group();w.visible=false;for(const m of new Set(skin.map(q=>q.b)))w.add(new THREE.Mesh(new THREE.BufferGeometry(),m));scene.add(w)}slab();rulers();
  await paint();size();pose();scene.updateMatrixWorld(true);span();if(ST.R.compileAsync)await ST.R.compileAsync(scene,cam);
  $('load').hidden=true;$('load').style.display='none';if(!calm){Object.assign(v,{yaw:2.4,pit:.1,d:900*fit()})}HOME();Object.assign(v,w);aim();ST.bench();if(!calm)Object.assign(v,{yaw:2.4,pit:.1,d:900*fit()});sync();requestAnimationFrame(tick);window.O01={tags,A,D,AN,ST,snap,THREE,bar,drop,go,pose,step,phone,stand,WAY,ARC,seg,choose,S,T,v,w,view,P,face:f=>{face=f;dirty=true}}}
  catch(e){$('load').textContent='Модель не загрузилась. Обнови страницу.';console.error(e)}})();
